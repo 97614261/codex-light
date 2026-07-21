@@ -8,4 +8,4 @@ call npm run tauri -- build --no-bundle
 if errorlevel 1 (echo tauri build FAILED & exit /b 1)
 echo.
 echo === DONE ===
-dir src-tauri\target\release\cc-traffic-light.exe
+dir src-tauri\target\release\codex-traffic-light.exe

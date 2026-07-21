@@ -1,9 +1,9 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "default capabilities for main window",
+  "description": "default capabilities for main, stats and push windows",
   "local": true,
-  "windows": ["main"],
+  "windows": ["main", "stats", "push"],
   "permissions": [
     "core:default",
     "core:event:default",

@@ -15,7 +15,22 @@ body {
 #root {
   display: flex; flex-direction: column;
   align-items: center; justify-content: flex-start;
+}
+
+/* 尺寸缩放层：整段 UI 用 zoom 放大/缩小（比 transform 更清晰、命中区不偏）。
+   zoom 已标准化（Chromium/WebView2、Safari 17.4+、Firefox 126+），
+   旧引擎（如老版 WebKitGTK）退回 transform 缩放。
+   两种方式 getBoundingClientRect 都包含缩放，syncWindow 的实测窗口尺寸对两者都成立 */
+.scaler {
+  zoom: var(--scale, 1);
+  display: flex; flex-direction: column; align-items: center;
   padding-top: 8px;
+}
+@supports not (zoom: 1) {
+  .scaler {
+    transform: scale(var(--scale, 1));
+    transform-origin: top center;
+  }
 }
 
 /* ====== housing ====== */
@@ -37,12 +52,13 @@ body.light .housing {
   border: 1px solid rgba(0,0,0,0.08);
 }
 
-/* 左侧立式 "codex" 文字（逆时针 90°，自下而上） */
+/* 左侧立式 "codex" 文字（逆时针 90°，自下而上）。
+   用 top 锚定：多会话时灯泡数量可变、壳体高度可变，从顶部定位文字位置才稳定 */
 .housing::after {
   content: "CODEX";
   position: absolute;
   left: 10px;
-  bottom: 112px;
+  top: 35px;
   transform: rotate(-90deg);
   transform-origin: left bottom;
   font-size: 7px;
@@ -54,11 +70,24 @@ body.light .housing {
   user-select: none;
 }
 body.light .housing::after { color: rgba(0,0,0,0.4); }
-/* 单灯模式 housing 只有 ~60px 高，bottom: 115px 会把文字推出窗口 */
-.housing.single::after { bottom: 16px; }
+/* 单灯壳体上下 padding 略窄，锚点微调 */
+.housing.single::after { top: 39px; }
 .bulbs { position: relative; z-index: 1; }
 
 .bulbs { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+/* ====== 横屏（灯泡横排） ====== */
+.housing.horizontal {
+  width: auto;
+  padding: 12px 24px 12px 16px;  /* 右侧留出齿轮的位置 */
+}
+.housing.horizontal .bulbs { flex-direction: row; }
+/* 横屏：立式文字放不下，改为不旋转、水平居中放在顶部内边距里 */
+.housing.horizontal::after {
+  left: 50%; top: 3px;
+  transform: translateX(-50%);
+  transform-origin: center;
+}
 
 /* ====== bulb ====== */
 .bulb {
@@ -116,6 +145,11 @@ body.light .bulb.active .bulb-inner {
 .bulb.breathe .bulb-inner { animation: breathe 2s ease-in-out infinite; }
 .bulb.blink   .bulb-inner { animation: pulse 0.55s ease-in-out infinite; }
 
+/* 疑似卡死：黄灯超 30 分钟无 hook 心跳 → 变灰、停止动画 */
+.bulb.stalled { --c: #8E8E93; --g: rgba(142,142,147,0.4); --ig: rgba(142,142,147,0.25); --dim: #2a2a2c; }
+body.light .bulb.stalled { --dim: #e5e5ea; }
+.bulb.stalled .bulb-inner { animation: none !important; }
+
 /* shine highlight on active non-red bulb (pseudo) */
 .bulb.active:not([data-light="red"]) .bulb-inner::after {
   content: ""; width: 12px; height: 8px; border-radius: 50%;
@@ -164,21 +198,38 @@ body.light .settings {
 }
 .settings.open { display: flex; }
 
-.row { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+/* 横屏三灯：面板与壳体同宽，四项排成 2×2 两行。
+   contain: inline-size 让面板自身内容不参与 scaler 宽度计算——
+   否则四项的固有宽度会把窗口撑宽、壳体右移（宽度完全由壳体 stretch 决定） */
+.settings.horizontal {
+  contain: inline-size;
+  width: auto; align-self: stretch;
+  flex-direction: row; flex-wrap: wrap;
+  align-items: center; justify-content: space-between;
+  row-gap: 5px;
+}
+.settings.horizontal .row { width: 42%; justify-content: center; gap: 4px; }
+
+.row {
+  display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+  /* 负 margin 抵消 padding，hover 高亮块比内容大一圈但不撑开面板 */
+  padding: 2px 4px; margin: -2px -4px; border-radius: 6px;
+  transition: background 0.15s;
+}
+.row:hover { background: rgba(255,255,255,0.08); }
+body.light .row:hover { background: rgba(0,0,0,0.06); }
 .row .icon { font-size: 10px; color: rgba(255,255,255,0.7); }
 body.light .row .icon { color: rgba(0,0,0,0.6); }
 
-.toggle {
-  width: 28px; height: 14px; border-radius: 7px;
-  position: relative; transition: background 0.2s; cursor: pointer;
-  background: rgba(255,255,255,0.15);
+/* 状态徽标（响/静、深/浅、横/竖、小/中/大） */
+.badge {
+  font-size: 9px; font-weight: 600; line-height: 1;
+  min-width: 14px; text-align: center;
+  padding: 3px 5px; border-radius: 6px;
+  background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.85);
 }
-body.light .toggle { background: rgba(0,0,0,0.12); }
-.toggle.on { background: #30D158; }
-.toggle .knob {
-  position: absolute; top: 2px; left: 2px;
-  width: 10px; height: 10px; border-radius: 50%;
-  background: white; transition: left 0.2s;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.3);
-}
-.toggle.on .knob { left: 14px; }
+body.light .badge { background: rgba(0,0,0,0.1); color: rgba(0,0,0,0.7); }
+
+/* 点击后角标弹一下（render 重建节点后由 JS 加 .pop 触发） */
+@keyframes badge-pop { 0% { transform: scale(0.6) } 60% { transform: scale(1.25) } 100% { transform: scale(1) } }
+.badge.pop { animation: badge-pop 0.18s ease; }

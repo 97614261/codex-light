@@ -1,0 +1,124 @@
+/* 使用统计窗口。配色克制：中性底 + 单一强调蓝，红绿灯色只用于状态语义 */
+:root {
+  --bg: #f5f5f7;
+  --panel: #ffffff;
+  --border: rgba(0, 0, 0, 0.08);
+  --text: #1d1d1f;
+  --text-2: rgba(0, 0, 0, 0.55);
+  --text-3: rgba(0, 0, 0, 0.35);
+  --accent: #3478f6;
+  --accent-muted: rgba(52, 120, 246, 0.35);
+  --track: rgba(0, 0, 0, 0.05);
+}
+body.dark {
+  --bg: #1e1e20;
+  --panel: #2c2c2e;
+  --border: rgba(255, 255, 255, 0.08);
+  --text: rgba(255, 255, 255, 0.92);
+  --text-2: rgba(255, 255, 255, 0.6);
+  --text-3: rgba(255, 255, 255, 0.35);
+  --accent: #6e9bff;
+  --accent-muted: rgba(110, 155, 255, 0.35);
+  --track: rgba(255, 255, 255, 0.06);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 16px;
+  background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 12px; line-height: 1.5;
+  user-select: none;
+}
+
+header { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+h1 { font-size: 16px; font-weight: 700; margin: 0; }
+.sub { font-size: 10px; color: var(--text-3); flex: 1; }
+.refresh {
+  border: none; border-radius: 6px; cursor: pointer;
+  width: 22px; height: 22px; font-size: 13px; line-height: 1;
+  background: var(--track); color: var(--text-2);
+  align-self: center;
+}
+.refresh:hover { color: var(--accent); }
+
+/* ---- 概览卡片 ---- */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 2px;
+}
+.card-label { font-size: 10px; color: var(--text-2); }
+.card-value { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.card-value small { font-size: 10px; font-weight: 400; color: var(--text-3); }
+
+/* ---- 面板 ---- */
+.panel {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 12px; margin-bottom: 10px;
+}
+.panel-title { font-size: 11px; font-weight: 600; color: var(--text-2); margin-bottom: 8px; }
+.panel-foot { font-size: 10px; color: var(--text-3); margin-top: 8px; }
+
+/* ---- 柱状图（纯 CSS）---- */
+.chart { display: flex; align-items: flex-end; gap: 6px; height: 132px; }
+.col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; height: 100%; }
+.col-value { font-size: 9px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.bar-track { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+.bar {
+  width: 100%; border-radius: 4px 4px 2px 2px;
+  background: var(--accent-muted);
+  transition: height 0.4s ease;
+}
+.bar.today { background: var(--accent); }
+.col-label { font-size: 10px; color: var(--text-3); }
+.col-label.today { color: var(--accent); font-weight: 600; }
+
+/* ---- 今日时间线 ---- */
+.tl {
+  display: flex; height: 12px; border-radius: 6px; overflow: hidden;
+  background: var(--track);
+}
+.tl-seg { height: 100%; min-width: 1px; }
+.tl-seg.red    { background: #FF3B30; }
+.tl-seg.yellow { background: #FF9F0A; }
+.tl-seg.green  { background: rgba(48, 209, 88, 0.45); }
+.tl-foot { display: flex; justify-content: space-between; }
+
+/* ---- 会话列表 ---- */
+.sess-list { display: flex; flex-direction: column; }
+.sess-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 6px 0;
+}
+.sess-row + .sess-row { border-top: 1px solid var(--border); }
+.sess-main { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.sess-title {
+  font-size: 11px; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sess-meta { font-size: 9px; color: var(--text-3); }
+.sess-value {
+  flex-shrink: 0; text-align: right; font-size: 10px; line-height: 1.3;
+  color: var(--text-3); font-variant-numeric: tabular-nums;
+}
+
+/* ---- 模型分布 ---- */
+.models { display: flex; flex-direction: column; gap: 6px; }
+.model-row { display: flex; align-items: center; gap: 8px; }
+.model-name {
+  width: 88px; font-size: 10px; color: var(--text-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.model-track { flex: 1; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
+.model-bar { height: 100%; border-radius: 3px; background: var(--accent-muted); min-width: 2px; }
+.model-value {
+  width: 96px; text-align: right; font-size: 10px;
+  color: var(--text-3); font-variant-numeric: tabular-nums;
+}
+
+/* ---- 红绿灯 ---- */
+.lights-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-2); }
+.lights-row b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+.error { color: var(--text-2); }

@@ -1,0 +1,70 @@
+/* 手机推送设置窗口（基础变量/panel 样式来自 stats.css）
+   风格：iOS 设置页——事件列表行 = 状态圆点 + 标题/描述 + 拨杆开关，
+   开启的事件才在行下展开自定义文案输入框 */
+
+header { display: flex; align-items: center; justify-content: space-between; }
+.head-text { display: flex; flex-direction: column; gap: 2px; }
+
+/* ---- 拨杆开关 ---- */
+.switch {
+  width: 38px; height: 22px; border-radius: 11px;
+  background: var(--track); position: relative;
+  cursor: pointer; flex-shrink: 0;
+  transition: background 0.2s;
+}
+.switch.on { background: var(--accent); }
+.switch .knob {
+  position: absolute; top: 2px; left: 2px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; transition: left 0.2s;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.switch.on .knob { left: 18px; }
+
+/* ---- 事件列表 ---- */
+.ev-list { display: flex; flex-direction: column; }
+.ev { padding: 9px 0; }
+.ev + .ev { border-top: 1px solid var(--border); }
+.ev-head {
+  display: flex; align-items: center; gap: 10px;
+  cursor: pointer; user-select: none;
+}
+.dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.dot.red    { background: #FF3B30; box-shadow: 0 0 6px rgba(255, 59, 48, 0.5); }
+.dot.yellow { background: #FF9F0A; box-shadow: 0 0 6px rgba(255, 159, 10, 0.5); }
+.dot.green  { background: #30D158; box-shadow: 0 0 6px rgba(48, 209, 88, 0.5); }
+.dot.gray   { background: #8E8E93; }
+
+.ev-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ev-name { font-size: 12px; color: var(--text); }
+.ev-desc { font-size: 10px; color: var(--text-3); }
+
+.tag {
+  font-size: 9px; color: var(--accent);
+  border: 1px solid var(--accent-muted); border-radius: 4px;
+  padding: 1px 4px; margin-left: 6px;
+}
+
+/* 展开的自定义文案输入：左侧与文字对齐（圆点 10 + 间距 10） */
+.ev-msg { margin-top: 8px; margin-left: 20px; width: calc(100% - 20px); }
+
+/* ---- 输入框 ---- */
+input[type="text"] {
+  width: 100%; box-sizing: border-box;
+  padding: 8px 10px; border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg); color: var(--text);
+  font-size: 11px; font-family: inherit;
+}
+input[type="text"]:focus { outline: 1px solid var(--accent); }
+input[type="text"]::placeholder { color: var(--text-3); }
+
+/* ---- 底部操作 ---- */
+.actions { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+button {
+  border: none; border-radius: 8px; padding: 8px 18px;
+  font-size: 11px; font-family: inherit; cursor: pointer;
+  background: var(--track); color: var(--text);
+}
+button:hover { filter: brightness(1.15); }
+button.primary { background: var(--accent); color: #fff; }

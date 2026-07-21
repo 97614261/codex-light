@@ -8,9 +8,13 @@ const onEvent = <T = string>(name: string, cb: (v: T) => void): (() => void) => 
 };
 
 (window as any).electronAPI = {
-  onStateChange:  (cb: (s: string) => void) => onEvent("state-change", cb),
+  onStateChange:    (cb: (s: string) => void) => onEvent("state-change", cb),
+  onSessionsChange: (cb: (s: string) => void) => onEvent("sessions-change", cb),
+  getSessions:      () => invoke<string>("get_sessions"),
   onThemeChange:  (cb: (t: string) => void) => onEvent("theme-change", cb),
   onStyleChange:  (cb: (s: string) => void) => onEvent("style-change", cb),
+  onOrientChange: (cb: (o: string) => void) => onEvent("orient-change", cb),
+  onSizeChange:   (cb: (s: string) => void) => onEvent("size-change", cb),
   getState:       () => invoke<string>("get_state"),
   setState:       (s: string) => { invoke("set_state", { state: s }); },
   quit:           () => { invoke("quit"); },
@@ -18,9 +22,14 @@ const onEvent = <T = string>(name: string, cb: (v: T) => void): (() => void) => 
   setTheme:       (t: string) => { invoke("set_theme", { theme: t }); },
   getStyle:       () => invoke<string>("get_style"),
   setStyle:       (s: string) => { invoke("set_style", { style: s }); },
+  getOrient:      () => invoke<string>("get_orient"),
+  setOrient:      (o: string) => { invoke("set_orient", { orient: o }); },
+  getSize:        () => invoke<string>("get_size"),
+  setSize:        (s: string) => { invoke("set_size", { size: s }); },
   focusApp:       () => { invoke("focus_app"); },
+  focusSession:   (cwd: string) => { invoke("focus_session", { cwd }); },
   startDrag:      () => { invoke("start_drag"); },
   getMute:        () => invoke<boolean>("get_mute"),
   setMute:        (m: boolean) => { invoke("set_mute", { muted: m }); },
-  setWindowHeight:(h: number) => { invoke("set_window_height", { h }); },
+  setWindowSize:  (w: number, h: number) => { invoke("set_window_size", { w, h }); },
 };

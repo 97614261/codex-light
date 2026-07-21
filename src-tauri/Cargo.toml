@@ -1,6 +1,6 @@
 [package]
 name = "codex-traffic-light"
-version = "1.0.0"
+version = "2.0.0"
 description = "Codex 红绿灯"
 edition = "2021"
 
@@ -20,6 +20,12 @@ serde_json = "1"
 dirs = "5"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 rodio = { version = "0.20", default-features = false, features = ["symphonia-mp3"] }
+# 手机推送/更新检查：出站 HTTPS（rustls，无系统依赖）
+ureq = "2"
+
+[target.'cfg(windows)'.dependencies]
+# 点灯泡跳回会话所在窗口：枚举窗口标题匹配 + 拉前台
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
 
 [profile.release]
 panic = "abort"
